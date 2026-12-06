@@ -73,7 +73,7 @@
           <div class="kala-buy-info">
             <p>
               <i class="fas fa-store"></i>
-              اِچ شاپی
+              ورجیک شاپ
             </p>
             <p>
               <span>100%</span>
@@ -82,7 +82,7 @@
             <div class="kala-buy-info-hover">
               <p class="hover-product">
                 <i class="fa fa-store"></i>
-                اِچ شاپی
+                ورجیک شاپ
               </p>
               <div class="hover-precent">
                 <h4>92.7%</h4>

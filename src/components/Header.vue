@@ -3,10 +3,10 @@
     <div class="header">
       <div class="h-col-1">
         <h3>
-          <router-link to="/"> اِچ شاپی </router-link>
+          <router-link to="/"> ورجیک </router-link>
         </h3>
         <div class="h-search-form">
-          <input type="text" placeholder="جستجو در اِچ شاپی..." />
+          <input type="text" placeholder="...جستجو"/>
           <button><i class="fa fa-search" aria-hidden="true"></i></button>
         </div>
       </div>
@@ -144,7 +144,7 @@
           </li>
           <li>
             <i class="fas fa-credit-card"> </i>
-            کارت هدیه خرید از اِچ شاپی
+            خرید کارت هدیه
           </li>
           <li>
             <i class="fas fa-gifts"> </i>
@@ -187,13 +187,13 @@
         </div>
         <div>
           <h3>
-            <router-link to="/"> اِچ شاپی </router-link>
+            <router-link to="/"> ورجیک </router-link>
           </h3>
         </div>
       </div>
       <div class="mobile-col-2">
         <div>
-          <input type="text" placeholder="جستجو در اِچ شاپی..." />
+          <input type="text" placeholder="جستجو..."/>
           <button><i class="fa fa-search"></i></button>
         </div>
         <div>
@@ -217,49 +217,86 @@
 </template>
 
 <script>
-import DropdownMenuContent from "./DropdownMenuContent.vue";
-import { mapState, mapMutations, mapActions } from "vuex";
+
+import DropdownMenuContent from './DropdownMenuContent.vue'
+import { mapState, mapActions } from 'vuex'
+
 export default {
-  name: "NewHeader",
+  name: 'NewHeader',
+
+  components: {
+    DropdownMenuContent
+  },
+
   data() {
     return {
       underMenu1: false,
       underMenu2: false,
       auth: false,
       hoverProfile: false,
-      userInfo: {},
-    };
-  },
-  components: {
-    DropdownMenuContent,
-  },
-  computed: {
-    ...mapState(["basketCart"]),
-    ...mapMutations(["dataCart"]),
-  },
-  methods: {
-    ...mapActions(["logOut", "openNav", "closeNav"]),
-    underMenuOne() {
-      this.underMenu1 = !this.underMenu1;
-    },
-    underMenuTwo() {
-      this.underMenu2 = !this.underMenu2;
-    },
-  },
-  beforeMount() {
-    if (localStorage.getItem("userAuth")) {
-      var auth = JSON.parse(localStorage.getItem("userAuth"));
-      if (auth.auth) {
-        this.userInfo = auth;
-        this.auth = true;
-      }
-    } else {
-      this.auth = false;
+      userInfo: {}
     }
   },
-  mounted() {
-    this.basketCart;
-    this.dataCart;
+
+  computed: {
+    ...mapState(['basketCart'])
   },
-};
+
+  methods: {
+    ...mapActions([
+      'dataCart',
+      'logOut',
+      'openNav',
+      'closeNav'
+    ]),
+
+    underMenuOne() {
+      this.underMenu1 = !this.underMenu1
+    },
+
+    underMenuTwo() {
+      this.underMenu2 = !this.underMenu2
+    },
+
+    async handleLogout() {
+      await this.logOut()
+
+      this.auth = false
+      this.userInfo = {}
+      this.hoverProfile = false
+    },
+
+    checkUserAuth() {
+      try {
+        const storedUser = localStorage.getItem('userAuth')
+
+        if (!storedUser) {
+          this.auth = false
+          return
+        }
+
+        const user = JSON.parse(storedUser)
+
+        if (user && user.auth === true) {
+          this.userInfo = user
+          this.auth = true
+        } else {
+          this.auth = false
+          this.userInfo = {}
+        }
+      } catch (error) {
+        console.error('Authentication error:', error)
+        this.auth = false
+        this.userInfo = {}
+      }
+    }
+  },
+
+  created() {
+    this.checkUserAuth()
+    this.dataCart()
+  }
+}
+
+
 </script>

@@ -1,18 +1,31 @@
-import router from "../../router";
+
+import router from '../../router'
 
 function changeUseData(state, user) {
-    var getUser = JSON.parse(localStorage.getItem('userAuth'));
-    if (getUser.auth) {
-        if (user.email) {
-            getUser.email = user.email;
-            localStorage.setItem('userAuth', JSON.stringify(getUser))
-            router.push('/');
-        } else {
-            // For Test
-            alert('please enter email...')
-        }
+  try {
+    const storedUser = localStorage.getItem('userAuth')
+
+    if (!storedUser) return
+
+    const getUser = JSON.parse(storedUser)
+
+    if (!getUser || !getUser.auth) return
+
+    if (user.email) {
+      getUser.email = user.email
+
+      localStorage.setItem(
+        'userAuth',
+        JSON.stringify(getUser)
+      )
+
+      router.push('/')
+    } else {
+      alert('Please enter email...')
     }
-    // router.go('/profile/update-profile')
+  } catch (error) {
+    console.error('Error updating user data:', error)
+  }
 }
 
 export { changeUseData }

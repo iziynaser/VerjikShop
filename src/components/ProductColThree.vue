@@ -2,11 +2,24 @@
   <div class="product-col">
     <div class="title-product">
       <h3>موبایل</h3>
-      <button>مشاهده همه موبایل</button>
+      <button type="button">مشاهده همه موبایل</button>
     </div>
+
     <div class="show-book-product">
-      <swiper class="swiper" :options="swiperOption">
-        <swiper-slide v-for="(mobile, idx) in MobileCol" :key="(mobile, idx)">
+      <Swiper
+        class="swiper"
+        :modules="modules"
+        :slides-per-view="swiperOptions.slidesPerView"
+        :slides-per-group="swiperOptions.slidesPerGroup"
+        :space-between="swiperOptions.spaceBetween"
+        :loop="swiperOptions.loop"
+        :breakpoints="swiperOptions.breakpoints"
+        :navigation="navigation"
+      >
+        <SwiperSlide
+          v-for="(mobile, idx) in MobileCol"
+          :key="mobile.id ?? idx"
+        >
           <router-link :to="`/mobile/${mobile.id}`">
             <div class="card-col-1">
               <img :src="mobile.img" alt="" />
@@ -16,30 +29,51 @@
               </p>
             </div>
           </router-link>
-        </swiper-slide>
-        <div class="swiper-button-prev" slot="button-prev"></div>
-        <div class="swiper-button-next" slot="button-next"></div>
-      </swiper>
+        </SwiperSlide>
+
+        <button
+          class="swiper-button-prev"
+          type="button"
+          aria-label="محصول قبلی"
+        ></button>
+        <button
+          class="swiper-button-next"
+          type="button"
+          aria-label="محصول بعدی"
+        ></button>
+      </Swiper>
     </div>
   </div>
 </template>
 
 <script>
 import { mapState } from "vuex";
-import { Swiper, SwiperSlide } from "vue-awesome-swiper";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation } from "swiper/modules";
 import { productColSwiperOption } from "../utils/ProductColSwiper";
-import "swiper/css/swiper.css";
+
+import "swiper/css";
+import "swiper/css/navigation";
+
 export default {
   name: "ProductColThree",
+
   components: {
     Swiper,
     SwiperSlide,
   },
+
   data() {
     return {
-      swiperOption: productColSwiperOption,
+      modules: [Navigation],
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      swiperOptions: productColSwiperOption,
     };
   },
+
   computed: {
     ...mapState(["MobileCol"]),
   },
@@ -51,6 +85,7 @@ export default {
   height: 400px;
   width: 100%;
 }
+
 .swiper-slide {
   display: flex;
   justify-content: center;
@@ -61,6 +96,7 @@ export default {
   background-color: #fff;
   border-radius: 10px;
 }
+
 a {
   text-decoration: none;
   color: #333;
@@ -88,6 +124,7 @@ a:hover {
   padding: 1rem;
   border-bottom: 1px solid #9999;
 }
+
 .product-col .title-product button {
   padding: 0.5rem 2rem;
   font-family: "iranSans";
@@ -112,13 +149,12 @@ a:hover {
   border-radius: 8px;
   transition: all 0.2s ease;
   cursor: pointer;
-  padding: 2rem 2rem;
+  padding: 2rem;
 }
 
 .product-col .show-book-product .card-col-1:hover {
-  box-shadow: 0 2px 6px 0 rgba(51, 73, 94, 30%);
+  box-shadow: 0 2px 6px 0 rgba(51, 73, 94, 0.3);
   transform: translate(-3px, -3px);
-  cursor: pointer;
 }
 
 .product-col .show-book-product .card-col-1 img {
@@ -134,42 +170,31 @@ a:hover {
 }
 
 .product-col .show-book-product .card-col-1 span {
-  padding: 1rem;
+  padding: 0.4rem;
   font-size: 12px;
   background-color: #333;
-  padding: 0.4rem;
   color: #fff;
   border-radius: 8px;
   margin: 1rem 0;
 }
 
 .product-col .show-book-product div .p-price {
-  padding: 0 0 1.4rem 0;
+  padding: 0 0 1.4rem;
   margin: 1rem;
 }
 
-.swiper-button-next {
-  left: 0;
+/* استایل عناصر داخلی Swiper در style scoped */
+.show-book-product :deep(.swiper-button-next),
+.show-book-product :deep(.swiper-button-prev) {
   background-color: #fff;
   padding: 2.5rem 1rem;
   color: #333;
   border-radius: 5px;
-  box-shadow: 1px 1px 10px rgb(000000, 000000, 000000, 30%);
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.3);
 }
 
-.swiper-button-next::after {
-  font-size: 22px;
-}
-.swiper-button-prev {
-  right: 0;
-  background-color: #fff;
-  padding: 2.5rem 1rem;
-  color: #333;
-  border-radius: 5px;
-  box-shadow: 1px 1px 10px rgb(000000, 000000, 000000, 30%);
-}
-
-.swiper-button-prev::after {
+.show-book-product :deep(.swiper-button-next::after),
+.show-book-product :deep(.swiper-button-prev::after) {
   font-size: 22px;
 }
 
@@ -178,17 +203,21 @@ a:hover {
     width: 100%;
     margin: 0;
   }
+
   .product-col .title-product {
     flex-direction: column;
     align-items: center;
     justify-content: center;
   }
+
   .product-col .show-book-product {
     flex-direction: column;
   }
+
   .product-col .title-product h3 {
     margin: 1rem 0;
   }
+
   .product-col .show-book-product div img {
     width: 320px;
     height: 220px;

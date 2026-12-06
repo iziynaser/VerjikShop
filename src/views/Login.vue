@@ -1,3 +1,4 @@
+
 <template>
   <section class="login-page">
     <div class="login-card">
@@ -6,21 +7,39 @@
           <h1 class="login-title">EchShopy</h1>
         </router-link>
       </div>
+
       <div class="login-content">
         <h4>ورود</h4>
+
         <div class="login-form-content">
-          <label for="Email">ایمیل</label>
-          <input type="email" name="" id="LoginEmail" v-model="user.email" />
+          <label for="LoginEmail">ایمیل</label>
+          <input
+            type="email"
+            id="LoginEmail"
+            v-model="user.email"
+          />
         </div>
+
         <div class="login-form-content">
-          <label for="password">پسوورد</label>
-          <input type="password" name="" id="LoginPassword" v-model="user.pass" />
+          <label for="LoginPassword">پسوورد</label>
+          <input
+            type="password"
+            id="LoginPassword"
+            v-model="user.pass"
+          />
         </div>
+
         <div class="login-form-content">
-          <button @click="login()">ورود به اِچ شاپی</button>
+          <button @click="login()">ورود به</button>
         </div>
+
         <div class="for-signup">
-          <p>برای ثبت نام <router-link to="/signup">اینجا</router-link> کلیک کنید</p>
+          <p>
+            برای ثبت نام
+            <router-link to="/signup">اینجا</router-link>
+            کلیک کنید
+          </p>
+
           <router-link to="/forgotpassword">
             <p>رمز عبور خود را فراموش کرده اید؟</p>
           </router-link>
@@ -32,10 +51,19 @@
 
 <script>
 import { mapActions } from "vuex";
-import { required } from "vuelidate/lib/validators";
+import { useVuelidate } from "@vuelidate/core";
+import { required } from "@vuelidate/validators";
 import sha from "sha.js";
+
 export default {
   name: "Login",
+
+  setup() {
+    return {
+      v$: useVuelidate(),
+    };
+  },
+
   data() {
     return {
       user: {
@@ -44,46 +72,89 @@ export default {
       },
     };
   },
-  validations: {
-    user: {
-      email: {
-        required,
+
+  validations() {
+    return {
+      user: {
+        email: {
+          required,
+        },
+        pass: {
+          required,
+        },
       },
-      pass: {
-        required,
-      },
-    },
+    };
   },
+
   beforeMount() {
-    if (localStorage.getItem("userAuth")) {
-      var auth = JSON.parse(localStorage.getItem("userAuth"));
-      if (auth.auth) {
-        this.$router.push("/");
+    const savedUser = localStorage.getItem("userAuth");
+
+    if (savedUser) {
+      try {
+        const auth = JSON.parse(savedUser);
+
+        if (auth.auth) {
+          this.$router.push("/");
+        }
+      } catch (error) {
+        console.error("Invalid userAuth data:", error);
       }
-    } else {
-      return;
     }
   },
+
   mounted() {
     document.body.style.opacity = "1";
   },
+
   methods: {
     ...mapActions(["Login"]),
-    login() {
-      var getUser = JSON.parse(localStorage.getItem("userAuth"));
-      if(!getUser){
+
+    async login() {
+      const isValid = await this.v$.$validate();
+
+      if (!isValid) {
         this.$swal({
-          icon:'error',
-          title:'کاربر یافت نشد',
-          showConfirmButton:false,
-          timer:1000,
-        })
-        return
+          icon: "error",
+          title: "لطفا اطلاعات را به درستی وارد نمایید",
+          showConfirmButton: false,
+          timer: 1000,
+        });
+        return;
       }
+
+      const savedUser = localStorage.getItem("userAuth");
+
+      if (!savedUser) {
+        this.$swal({
+          icon: "error",
+          title: "کاربر یافت نشد",
+          showConfirmButton: false,
+          timer: 1000,
+        });
+        return;
+      }
+
+      let getUser;
+
+      try {
+        getUser = JSON.parse(savedUser);
+      } catch (error) {
+        this.$swal({
+          icon: "error",
+          title: "اطلاعات کاربر نامعتبر است",
+          showConfirmButton: false,
+          timer: 1000,
+        });
+        return;
+      }
+
+      const hashedPassword = sha("sha256")
+        .update(this.user.pass)
+        .digest("hex");
+
       if (
-        this.$v.$invalid ||
         getUser.email !== this.user.email ||
-        getUser.token !== sha("sha256").update(this.user.pass).digest("hex")
+        getUser.token !== hashedPassword
       ) {
         this.$swal({
           icon: "error",
@@ -91,9 +162,10 @@ export default {
           showConfirmButton: false,
           timer: 1000,
         });
-      } else {
-        this.Login(this.user);
+        return;
       }
+
+      this.Login(this.user);
     },
   },
 };

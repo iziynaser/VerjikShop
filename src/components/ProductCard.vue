@@ -3,60 +3,105 @@
     <div class="p-col-1">
       <img src="../assets/images/card/supermarket.png" alt="" />
     </div>
+
     <div class="p-col-2">
-      <swiper class="swiper" :options="swiperOption">
-        <swiper-slide v-for="(mrt, idx) in MarketAmazing" :key="(mrt, idx)">
+      <Swiper
+        class="swiper"
+        :modules="modules"
+        :slides-per-view="swiperOptions.slidesPerView"
+        :slides-per-group="swiperOptions.slidesPerGroup"
+        :space-between="swiperOptions.spaceBetween"
+        :loop="swiperOptions.loop"
+        :navigation="navigation"
+        :breakpoints="swiperOptions.breakpoints"
+      >
+        <SwiperSlide
+          v-for="(mrt, idx) in MarketAmazing"
+          :key="mrt.id ?? idx"
+        >
           <div class="card-col-1">
             <img :src="mrt.img" alt="" />
-            <p class="p-title">
-              {{ mrt.name }}
-            </p>
+            <p class="p-title">{{ mrt.name }}</p>
+
             <div class="p-offer">
               <del>{{ Number(mrt.realPrice).toLocaleString() }}</del>
               <span>{{ mrt.precent }}</span>
             </div>
-            <p class="p-price">{{ Number(mrt.finalOffer).toLocaleString() }} تومان</p>
-            <span class="timeInstanced"
-              >{{ timeInstanced }} <i class="far fa-clock"></i
-            ></span>
-            <button class="add-to-cart" @click="aTC(idx)">افزودن به سبد خرید</button>
+
+            <p class="p-price">
+              {{ Number(mrt.finalOffer).toLocaleString() }} تومان
+            </p>
+
+            <span class="timeInstanced">
+              {{ timeInstanced }} <i class="far fa-clock"></i>
+            </span>
+
+            <button class="add-to-cart" @click="aTC(idx)">
+              افزودن به سبد خرید
+            </button>
           </div>
-        </swiper-slide>
-        <div class="swiper-button-prev" slot="button-prev"></div>
-        <div class="swiper-button-next" slot="button-next"></div>
-      </swiper>
+        </SwiperSlide>
+
+        <button
+          class="swiper-button-prev"
+          type="button"
+          aria-label="محصول قبلی"
+        ></button>
+        <button
+          class="swiper-button-next"
+          type="button"
+          aria-label="محصول بعدی"
+        ></button>
+      </Swiper>
     </div>
   </section>
 </template>
 
+
 <script>
 import { mapState, mapActions, mapMutations } from "vuex";
-import { Swiper, SwiperSlide } from "vue-awesome-swiper";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation } from "swiper/modules";
 import { timeCount } from "../utils/Timecounter";
 import { productCardSwiperOption } from "../utils/ProductCardSwiper";
-import "swiper/css/swiper.css";
+
+import "swiper/css";
+import "swiper/css/navigation";
+
 export default {
   name: "ProductCard",
-  title: "Loop mode with multiple slides per group",
+
   components: {
     Swiper,
     SwiperSlide,
   },
+
   data() {
     return {
-      swiperOption: productCardSwiperOption,
+      modules: [Navigation],
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      // تنظیمات فایل قدیمی را نگه می‌داریم و در template به Swiper می‌دهیم.
+      swiperOptions: productCardSwiperOption,
       timeInstanced: null,
+      clockInterval: null,
     };
   },
+
   computed: {
     ...mapState(["MarketAmazing"]),
-    ...mapMutations(["dataCart"]),
   },
+
   methods: {
     ...mapActions(["addToCart"]),
+    ...mapMutations(["dataCart"]),
+
     showClock() {
       this.timeInstanced = timeCount();
     },
+
     aTC(idx) {
       this.$swal({
         icon: "success",
@@ -64,16 +109,23 @@ export default {
         showConfirmButton: false,
         timer: 1000,
       });
-      const aProduct = this.MarketAmazing[idx];
-      this.addToCart(aProduct);
+
+      this.addToCart(this.MarketAmazing[idx]);
     },
   },
+
   mounted() {
-    this.dataCart;
-    setInterval(this.showClock, 1000);
+    this.dataCart();
+    this.showClock();
+    this.clockInterval = setInterval(this.showClock, 1000);
+  },
+
+  beforeUnmount() {
+    clearInterval(this.clockInterval);
   },
 };
 </script>
+
 
 <style scoped>
 .swiper {

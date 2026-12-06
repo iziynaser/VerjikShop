@@ -4,16 +4,26 @@
       <img src="../assets/images/showcase/5top.jpg" alt="" />
     </div>
     <div class="showcase-container">
-      <div class="testBC">
-        <!-- Add Carousel -->
-        <swiper class="swiper" :options="swiperOption">
-          <swiper-slide v-for="(showimg, idx) in ShowcaseImg" :key="(showimg, idx)">
-            <img :src="showimg.img" alt="" />
-          </swiper-slide>
-          <div class="swiper-button-prev" slot="button-prev"></div>
-          <div class="swiper-button-next" slot="button-next"></div>
-        </swiper>
-      </div>
+<div class="testBC">
+  <Swiper
+    class="swiper"
+    :modules="modules"
+    :navigation="navigation"
+    :slides-per-view="1"
+    :loop="true"
+  >
+    <SwiperSlide
+      v-for="(showimg, idx) in ShowcaseImg"
+      :key="showimg.id ?? idx"
+    >
+      <img :src="showimg.img" alt="" />
+    </SwiperSlide>
+
+    <button class="swiper-button-prev" aria-label="اسلاید قبلی"></button>
+    <button class="swiper-button-next" aria-label="اسلاید بعدی"></button>
+  </Swiper>
+</div>
+
       <div class="new">
         <img src="../assets/images/showcase/gifffLeft.gif" alt="" />
         <img src="../assets/images/showcase/4Left.jpg" alt="" />
@@ -24,25 +34,35 @@
 
 <script>
 import { mapState } from "vuex";
-import { Swiper, SwiperSlide } from "vue-awesome-swiper";
-import { showcaseImgSwiperOption } from "../utils/ShowcaseImgSwiper";
-import "swiper/css/swiper.css";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+
 export default {
   name: "Showcase",
+
   components: {
     Swiper,
     SwiperSlide,
   },
+
   data() {
     return {
-      swiperOption: showcaseImgSwiperOption,
+      modules: [Navigation],
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
     };
   },
+
   computed: {
     ...mapState(["ShowcaseImg"]),
   },
 };
 </script>
+
 
 <style scoped>
 .testBC {

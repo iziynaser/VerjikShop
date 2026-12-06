@@ -4,8 +4,20 @@
       <img src="../assets/images/card/GoodPrice.png" alt="" />
     </div>
     <div class="p-col-2">
-      <swiper class="swiper" :options="swiperOption">
-        <swiper-slide v-for="(amz, idx) in AmazingPrice" :key="(amz, idx)">
+      <Swiper
+        class="swiper"
+        :modules="modules"
+        :slides-per-view="swiperOptions.slidesPerView"
+        :slides-per-group="swiperOptions.slidesPerGroup"
+        :space-between="swiperOptions.spaceBetween"
+        :loop="swiperOptions.loop"
+        :breakpoints="swiperOptions.breakpoints"
+        :navigation="navigation"
+      >
+        <SwiperSlide
+          v-for="(amz, idx) in AmazingPrice"
+          :key="amz.id ?? idx"
+        >
           <div class="card-col-1">
             <img :src="amz.img" alt="" />
             <p class="p-title">{{ amz.name }}</p>
@@ -13,37 +25,60 @@
               <del>{{ Number(amz.realPrice).toLocaleString() }}</del>
               <span>{{ amz.precent }}</span>
             </div>
-            <p class="p-price">{{ Number(amz.finalOffer).toLocaleString() }} تومان</p>
-            <span class="timeInstanced"
-              >{{ timeInstanced }} <i class="far fa-clock"></i
-            ></span>
-            <button class="add-to-cart" @click="aTC(idx)">افزودن به سبد خرید</button>
+            <p class="p-price">
+              {{ Number(amz.finalOffer).toLocaleString() }} تومان
+            </p>
+            <span class="timeInstanced">
+              {{ timeInstanced }} <i class="far fa-clock"></i>
+            </span>
+            <button class="add-to-cart" @click="aTC(idx)">
+              افزودن به سبد خرید
+            </button>
           </div>
-        </swiper-slide>
-        <div class="swiper-button-prev" slot="button-prev"></div>
-        <div class="swiper-button-next" slot="button-next"></div>
-      </swiper>
+        </SwiperSlide>
+
+        <!-- دکمه‌های ناوبری Swiper -->
+        <button
+          class="swiper-button-prev"
+          type="button"
+          aria-label="محصول قبلی"
+        ></button>
+        <button
+          class="swiper-button-next"
+          type="button"
+          aria-label="محصول بعدی"
+        ></button>
+      </Swiper>
     </div>
   </section>
 </template>
 
 <script>
 import { mapState, mapActions } from "vuex";
-import { Swiper, SwiperSlide } from "vue-awesome-swiper";
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation } from "swiper/modules";
 import { timeCount } from "../utils/Timecounter";
 import { productCardSwiperOption } from "../utils/ProductCardSwiper";
-import "swiper/css/swiper.css";
+
+import "swiper/css";
+import "swiper/css/navigation";
+
 export default {
   name: "ProductCardTwo",
-  title: "Loop mode with multiple slides per group",
   components: {
     Swiper,
     SwiperSlide,
   },
   data() {
     return {
-      swiperOption: productCardSwiperOption,
+      modules: [Navigation],
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      swiperOptions: productCardSwiperOption,
       timeInstanced: null,
+      clockInterval: null,
     };
   },
   computed: {
@@ -66,7 +101,13 @@ export default {
     },
   },
   mounted() {
-    setInterval(this.showClock, 1000);
+    this.showClock();
+    this.clockInterval = setInterval(this.showClock, 1000);
+  },
+  beforeUnmount() {
+    if (this.clockInterval) {
+      clearInterval(this.clockInterval);
+    }
   },
 };
 </script>
@@ -164,19 +205,24 @@ export default {
   padding: 2.5rem 1rem;
   color: #333;
   border-radius: 5px;
-  box-shadow: 1px 1px 10px rgb(000000, 000000, 000000, 30%);
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.3);
+  border: none;
+  cursor: pointer;
 }
 
 .swiper-button-next::after {
   font-size: 22px;
 }
+
 .swiper-button-prev {
   right: 0;
   background-color: #fff;
   padding: 2.5rem 1rem;
   color: #333;
   border-radius: 5px;
-  box-shadow: 1px 1px 10px rgb(000000, 000000, 000000, 30%);
+  box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.3);
+  border: none;
+  cursor: pointer;
 }
 
 .swiper-button-prev::after {

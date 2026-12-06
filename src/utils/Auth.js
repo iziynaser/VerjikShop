@@ -1,18 +1,23 @@
+
 function checkAuth(to, from, next) {
-    if (localStorage.getItem('userAuth')) {
-        var auth = JSON.parse(localStorage.getItem('userAuth'));
-        if (auth.auth) {
-            next()
-        } else {
-            next({
-                path: '/'
-            })
-        }
-    } else {
-        next({
-            path: '/'
-        })
+  try {
+    const userAuth = localStorage.getItem('userAuth')
+
+    if (!userAuth) {
+      return next('/')
     }
+
+    const auth = JSON.parse(userAuth)
+
+    if (auth && auth.auth === true) {
+      return next()
+    }
+
+    return next('/')
+  } catch (error) {
+    console.error('Authentication error:', error)
+    return next('/')
+  }
 }
 
 export { checkAuth }

@@ -191,7 +191,7 @@
             </div>
             <div>
               <a href="#">محصولات بومی و محلی</a>
-              <a href="#">تخفیف های روزانه اِچ شاپی</a>
+              <a href="#"> تخفیف های روزانه</a>
               <a href="#">انواع کفش نایکی</a>
               <a href="#">لپ تاپ گیمینگ</a>
               <a href="#">کتاب های چاپی</a>
@@ -210,7 +210,7 @@
               </a>
               <a href="#">
                 <i class="fas fa-credit-card"> </i>
-                کارت هدیه خرید از اِچ شاپی
+                خرید کارت هدیه
               </a>
               <a href="#">
                 <i class="fas fa-gifts"> </i>
@@ -232,8 +232,8 @@
     </li>
     <li>
       <i class="far fa-check-circle" style="color: #ef394e"></i>
-      <router-link to="/login" v-if="!auth">دیجی کالای من</router-link>
-      <router-link to="/profile" v-else>دیجی کالای من</router-link>
+      <router-link to="/login" v-if="!auth">کالای دیجیتال من</router-link>
+      <router-link to="/profile" v-else> کالای من</router-link>
     </li>
     <li class="dropdown-three">
       <i class="fas fa-plus-circle" style="color: purple"></i>
@@ -273,22 +273,39 @@
 </template>
 
 <script>
+
 export default {
-  name: "DropdownMenuContent",
+  name: 'DropdownMenuContent',
+
   data() {
     return {
-      auth: false,
-    };
-  },
-  beforeMount() {
-    if (localStorage.getItem("userAuth")) {
-      var auth = JSON.parse(localStorage.getItem("userAuth"));
-      if (auth.auth) {
-        this.auth = true;
-      }
-    } else {
-      this.auth = false;
+      auth: false
     }
   },
-};
+
+  methods: {
+    checkUserAuth() {
+      try {
+        const storedUser = localStorage.getItem('userAuth')
+
+        if (!storedUser) {
+          this.auth = false
+          return
+        }
+
+        const user = JSON.parse(storedUser)
+        this.auth = user?.auth === true
+
+      } catch (error) {
+        console.error('Authentication error:', error)
+        this.auth = false
+      }
+    }
+  },
+
+  created() {
+    this.checkUserAuth()
+  }
+}
+
 </script>

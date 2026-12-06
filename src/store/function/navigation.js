@@ -1,16 +1,27 @@
+
 function closeNav() {
-    document.getElementById("mySideNav").style.width = "0";
-    document.body.style.opacity = "2";
+  const sideNav = document.getElementById('mySideNav')
+
+  if (!sideNav) return
+
+  sideNav.style.width = '0'
+  document.body.style.opacity = '1'
 }
 
 function openNav() {
-    document.getElementById("mySideNav").style.width = "250px";
-    document.body.style.opacity = "0.8";
+  const sideNav = document.getElementById('mySideNav')
+
+  if (!sideNav) return
+
+  sideNav.style.width = '250px'
+  document.body.style.opacity = '0.8'
 }
 
 function backToUp() {
-    document.body.scrollTop = 0;
-    document.documentElement.scrollTop = 0;
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  })
 }
 
 export { closeNav, openNav, backToUp }
